@@ -1,6 +1,10 @@
+mod transaction;
+
 use std::env;
-use std::fs;
+use std::fs::File;
 use std::path::Path;
+
+use crate::transaction::Transaction;
 
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
@@ -23,18 +27,27 @@ fn main() {
         std::process::exit(1);
     }
 
-    match fs::read_to_string(path) {
-        Ok(contents) => {
-            println!(
-                "File '{}' loaded successfully ({} bytes).",
-                filename,
-                contents.len()
-            );
-            // TODO: load and process
+    let file = File::open(path).unwrap_or_else(|err| {
+        eprintln!("Error opening '{}': {}", filename, err);
+        std::process::exit(1);
+    });
+    let mut reader = csv::ReaderBuilder::new()
+        .trim(csv::Trim::All)
+        .from_reader(file);
+
+    let mut transactions = Vec::new();
+    for (i, result) in reader.deserialize::<Transaction>().enumerate() {
+        match result {
+            Ok(tx) => transactions.push(tx),
+            Err(err) => {
+                eprintln!("Error: malformed record on line {}: {}", i + 2, err);
+                std::process::exit(1);
+            }
         }
-        Err(err) => {
-            eprintln!("Error reading '{}': {}", filename, err);
-            std::process::exit(1);
-        }
+    }
+
+    println!("Parsed {} transactions successfully.", transactions.len());
+    for tx in &transactions {
+        println!("{:?}", tx);
     }
 }

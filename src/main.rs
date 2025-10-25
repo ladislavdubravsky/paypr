@@ -49,12 +49,7 @@ fn main() {
         }
     }
 
-    println!("Parsed {} transactions successfully.", transactions.len());
-    for tx in &transactions {
-        println!("{:?}", tx);
-    }
-
     let mut state = State::new();
     state.apply_transactions(transactions);
-    println!("State after transactions: {:?}", state);
+    state.print_csv();
 }

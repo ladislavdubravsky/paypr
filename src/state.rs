@@ -1,6 +1,9 @@
 use std::collections::HashMap;
 
-use crate::{account::Account, transaction::{Transaction, TransactionType}};
+use crate::{
+    account::Account,
+    transaction::{Transaction, TransactionType},
+};
 
 #[derive(Debug)]
 pub struct State {
@@ -8,6 +11,16 @@ pub struct State {
 }
 
 impl State {
+    pub fn print_csv(&self) {
+        println!("client, available, held, total, locked");
+        for account in self.accounts.values() {
+            println!(
+                "{}, {:.4}, {:.4}, {:.4}, {}",
+                account.client, account.available, account.held, account.total, account.locked
+            );
+        }
+    }
+
     pub fn new() -> Self {
         State {
             accounts: HashMap::new(),
@@ -21,16 +34,13 @@ impl State {
     }
 
     pub fn apply_transaction(&mut self, tx: Transaction) {
-        let account = self
-            .accounts
-            .entry(tx.client)
-            .or_insert(Account {
-                client: tx.client,
-                available: 0.0,
-                held: 0.0,
-                total: 0.0,
-                locked: false,
-            });
+        let account = self.accounts.entry(tx.client).or_insert(Account {
+            client: tx.client,
+            available: 0.0,
+            held: 0.0,
+            total: 0.0,
+            locked: false,
+        });
 
         match tx.kind {
             TransactionType::Deposit => {
@@ -48,7 +58,7 @@ impl State {
                     }
                 }
             }
-            
+
             _ => {
                 // TODO: other transaction types (Dispute, Resolve, Chargeback)
             }

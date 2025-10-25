@@ -38,10 +38,10 @@ fn main() {
         .trim(csv::Trim::All)
         .from_reader(file);
 
-    let mut transactions = Vec::new();
+    let mut state = State::new();
     for (i, result) in reader.deserialize::<Transaction>().enumerate() {
         match result {
-            Ok(tx) => transactions.push(tx),
+            Ok(tx) => state.apply_transaction(tx),
             Err(err) => {
                 eprintln!("Error: malformed record on line {}: {}", i + 2, err);
                 std::process::exit(1);
@@ -49,7 +49,5 @@ fn main() {
         }
     }
 
-    let mut state = State::new();
-    state.apply_transactions(transactions);
     state.print_csv();
 }

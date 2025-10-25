@@ -1,9 +1,12 @@
+mod account;
+mod state;
 mod transaction;
 
 use std::env;
 use std::fs::File;
 use std::path::Path;
 
+use crate::state::State;
 use crate::transaction::Transaction;
 
 fn main() {
@@ -50,4 +53,8 @@ fn main() {
     for tx in &transactions {
         println!("{:?}", tx);
     }
+
+    let mut state = State::new();
+    state.apply_transactions(transactions);
+    println!("State after transactions: {:?}", state);
 }

@@ -10,6 +10,23 @@ use crate::state::State;
 use crate::transaction::Transaction;
 
 fn main() {
+    let mut reader = open_csv_reader();
+
+    let mut state = State::new();
+    for (i, result) in reader.deserialize::<Transaction>().enumerate() {
+        match result {
+            Ok(tx) => state.apply_transaction(tx),
+            Err(err) => {
+                eprintln!("Error: malformed record on line {}: {}", i + 2, err);
+                std::process::exit(1);
+            }
+        }
+    }
+
+    state.print_csv();
+}
+
+fn open_csv_reader() -> csv::Reader<File> {
     let args: Vec<String> = env::args().skip(1).collect();
     if args.len() != 1 {
         eprintln!(
@@ -34,20 +51,8 @@ fn main() {
         eprintln!("Error opening '{}': {}", filename, err);
         std::process::exit(1);
     });
-    let mut reader = csv::ReaderBuilder::new()
+
+    csv::ReaderBuilder::new()
         .trim(csv::Trim::All)
-        .from_reader(file);
-
-    let mut state = State::new();
-    for (i, result) in reader.deserialize::<Transaction>().enumerate() {
-        match result {
-            Ok(tx) => state.apply_transaction(tx),
-            Err(err) => {
-                eprintln!("Error: malformed record on line {}: {}", i + 2, err);
-                std::process::exit(1);
-            }
-        }
-    }
-
-    state.print_csv();
+        .from_reader(file)
 }
